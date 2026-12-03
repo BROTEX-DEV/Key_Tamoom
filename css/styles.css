@@ -84,10 +84,7 @@ label{line-height:1.8}
  --shadow:0 18px 50px rgba(0,0,0,.24);--radius:22px
 }
 body{
- background:
-  radial-gradient(ellipse at 4% 5%,rgba(0,218,163,.22),transparent 30%),
-  radial-gradient(ellipse at 100% 80%,rgba(0,132,126,.17),transparent 35%),
-  linear-gradient(145deg,#020b15,#061827 58%,#03101b);
+ background:var(--bg);
  color:var(--text)
 }
 body.dark{color-scheme:dark;--bg:#03101b;--card:#081b2a;--text:#f2fbff;--muted:#91a9b8;--line:#173747;--primary:#00d9a0;--primary2:#00a98f;--soft:#073b3a;--warn:#493b18;--bad:#48262b}
@@ -95,7 +92,7 @@ body:not(.dark){
  color-scheme:light;--bg:#f2fbf9;--card:#fff;--text:#102c3c;--muted:#657d8a;
  --line:#d8e9e7;--primary:#00a982;--primary2:#008b83;--soft:#e1f8f1;
  --warn:#fff5df;--bad:#fff0ef;--shadow:0 12px 35px rgba(13,64,70,.08);
- background:radial-gradient(ellipse at 5% 0%,#d9fff2,transparent 32%),#f2fbf9
+ background:#f2fbf9
 }
 .wrap{max-width:1240px;padding:24px 24px}
 .top{
