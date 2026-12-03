@@ -55,3 +55,21 @@ label{line-height:1.8}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* Separate, uncluttered app sections */
+.app-view{display:none;max-width:900px;margin:0 auto 20px;animation:viewIn .22s ease}
+.app-view.view-active{display:block}
+.app-view>.panel{margin-bottom:16px}
+#view-home .stats{margin-bottom:16px}
+#view-home>.panel{margin-bottom:16px}
+#view-tasks>main{width:100%;max-width:none}
+#view-add>#formpanel{width:100%;max-width:760px;margin:0 auto}
+.toolbar{flex-wrap:wrap}
+.toolbar button.tool-link{font-family:inherit;border:0;background:transparent;cursor:pointer}
+.toolbar button.tool-link.active{background:var(--soft);color:var(--primary)}
+@keyframes viewIn{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+ .toolbar{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .tool-link{width:100%}
+ .app-view{margin-bottom:14px}
+}
