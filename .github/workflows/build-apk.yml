@@ -58,9 +58,10 @@ jobs:
           KEYSTORE_PATH: ${{ runner.temp }}/keytamoom-temporary-release.jks
         run: |
           STORE_PASSWORD="$(openssl rand -hex 24)"
-          KEY_PASSWORD="$(openssl rand -hex 24)"
+          KEY_PASSWORD="$STORE_PASSWORD"
           keytool -genkeypair -noprompt -v \
             -keystore "$KEYSTORE_PATH" \
+            -storetype JKS \
             -storepass "$STORE_PASSWORD" \
             -alias keytamoom \
             -keypass "$KEY_PASSWORD" \
