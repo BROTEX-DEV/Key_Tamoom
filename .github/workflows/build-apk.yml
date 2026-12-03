@@ -1,20 +1,26 @@
 name: Build KeyTamoom APK
+
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
     paths:
-      - 'index.html'
-      - 'calendar.html'
-      - 'settings.html'
-      - 'tasks.html'
-      - 'css/**'
-      - 'js/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'capacitor.config.json'
-      - 'scripts/**'\n      - 'manifest.webmanifest'\n      - 'sw.js'\n      - 'icon.svg'
-      - '.github/workflows/build-apk.yml'
+      - index.html
+      - calendar.html
+      - settings.html
+      - tasks.html
+      - css/**
+      - js/**
+      - package.json
+      - package-lock.json
+      - capacitor.config.json
+      - scripts/**
+      - manifest.webmanifest
+      - sw.js
+      - icon.svg
+      - .github/workflows/build-apk.yml
+
 jobs:
   build:
     runs-on: ubuntu-latest
