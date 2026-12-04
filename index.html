@@ -2343,7 +2343,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{
    const response=await fetch(location.href.split('#')[0],{cache:'no-store'});
    if(!response.ok)throw new Error('fetch failed');
-   const source=await response.text();
+   let source=await response.text();
+   // Remove the export control and its download-only handler from the exported copy.
+   source=source.replace(/<button\\b(?=[^>]*\\bid=["']download-html["'])[^>]*>[\\s\\S]*?<\\/button>/i,'');
+   source=source.replace(/<script\\b(?=[^>]*\\bid=["']key-tamoom-download-handler["'])[^>]*>[\\s\\S]*?<\\/script>/i,'');
    const blob=new Blob([source],{type:'text/html;charset=utf-8'});
    const url=URL.createObjectURL(blob);
    const link=document.createElement('a');
