@@ -212,3 +212,9 @@ a{color:#35e8b3}
  .hero{min-height:125px;padding:16px 22px}
  .stat{min-height:65px}
 }
+
+/* Force one consistent dark theme across every page */
+:root{color-scheme:dark;--bg:#03101b;--card:#081b2a;--text:#f2fbff;--muted:#91a9b8;--line:#173747;--primary:#00d9a0;--primary2:#00a98f;--soft:#073b3a;--green:#00d9a0;--warn:#493b18;--bad:#48262b;--shadow:0 18px 50px rgba(0,0,0,.24);--radius:22px}
+html,body,body:not(.dark){color-scheme:dark!important;background:#03101b!important;color:#f2fbff!important}
+body,body:not(.dark){--bg:#03101b!important;--card:#081b2a!important;--text:#f2fbff!important;--muted:#91a9b8!important;--line:#173747!important;--primary:#00d9a0!important;--primary2:#00a98f!important;--soft:#073b3a!important;--warn:#493b18!important;--bad:#48262b!important;--shadow:0 18px 50px rgba(0,0,0,.24)!important;background:#03101b!important;color:#f2fbff!important}
+body:not(.dark) .field{background:#041522!important;color:#eafaff!important;border-color:#1b3b4c!important}
