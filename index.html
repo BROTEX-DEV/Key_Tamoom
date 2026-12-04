@@ -2233,4 +2233,29 @@ document.addEventListener('DOMContentLoaded',()=>{
  const initial=location.hash.slice(1);if(['calendar','settings'].includes(initial))show(initial);else if(initial==='tasks'||initial==='add')show(initial);
 });
 })();
+</script><script id="key-tamoom-download-handler">
+document.addEventListener('DOMContentLoaded',()=>{
+ const button=document.getElementById('download-html');
+ if(!button)return;
+ button.addEventListener('click',()=>{
+  const copy=document.documentElement.cloneNode(true);
+  copy.querySelector('#key-tamoom-download-handler')?.remove();
+  copy.querySelector('#download-html')?.remove();
+  copy.querySelector('#view-calendar')?.remove();
+  copy.querySelector('#view-settings')?.remove();
+  const content='<!doctype html>\\n'+copy.outerHTML;
+  const blob=new Blob([content],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='key-tamoom.html';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const old=button.textContent;
+  button.textContent='دانلود شد ✓';
+  setTimeout(()=>button.textContent=old,1800);
+ });
+});
 </script></body></html>
