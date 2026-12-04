@@ -2251,7 +2251,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  tasks.append(main);add.append(form);
  layout.replaceWith(home,tasks,add);
  const buttons=[...toolbar.querySelectorAll('[data-view]')];
- function show(id){[home,tasks,add].forEach(v=>v.classList.toggle('view-active',v.id==='view-'+id));toolbar.querySelectorAll('.tool-link').forEach(b=>b.classList.toggle('active',b.dataset.view===id||(id==='home'&&b.getAttribute('href')==='index.html')));history.replaceState(null,'','#'+id);window.scrollTo({top:0,behavior:'smooth'});}
+ function show(id){[home,tasks,add,document.getElementById('view-calendar'),document.getElementById('view-settings')].filter(Boolean).forEach(v=>v.classList.toggle('view-active',v.id==='view-'+id));toolbar.querySelectorAll('.tool-link').forEach(b=>b.classList.toggle('active',b.dataset.view===id||(id==='home'&&b.getAttribute('href')==='index.html')));history.replaceState(null,'','#'+id);window.scrollTo({top:0,behavior:'smooth'});}
  buttons.forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
  toolbar.querySelector('a[href="index.html"]')?.addEventListener('click',e=>{e.preventDefault();show('home')});
  document.getElementById('focus')?.addEventListener('click',()=>show('add'));
