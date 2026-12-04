@@ -4,7 +4,7 @@ const fmt=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',m
 const parts=d=>{const p=fmt.formatToParts(d),o={};p.forEach(x=>{if(['year','month','day'].includes(x.type))o[x.type]=Number(x.value)});return o};
 const fa=n=>new Intl.NumberFormat('fa-IR').format(n),pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const fromIso=s=>{if(!s)return null;const a=s.split('-').map(Number);return a.length===3?new Date(a[0],a[1]-1,a[2],12):null};
+const fromIso=s=>{if(typeof s!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(s))return null;const a=s.split('-').map(Number),d=new Date(a[0],a[1]-1,a[2],12);return d.getFullYear()===a[0]&&d.getMonth()===a[1]-1&&d.getDate()===a[2]?d:null};
 const start=y=>{for(let day=18;day<=24;day++){const d=new Date(y+621,2,day,12),p=parts(d);if(p.year===y&&p.month===1&&p.day===1)return d}return new Date(y+621,2,20,12)};
 const monthStart=(y,m)=>{const d=start(y);d.setDate(d.getDate()+(m<=6?(m-1)*31:186+(m-7)*30));return d};
 const toIso=(y,m,d)=>{if(y<1200||m<1||m>12||d<1||d>31)return '';const first=monthStart(y,m),next=m===12?start(y+1):monthStart(y,m+1),max=Math.round((next-first)/86400000);if(d>max)return '';first.setDate(first.getDate()+d-1);return iso(first)};
