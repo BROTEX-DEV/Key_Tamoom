@@ -2296,6 +2296,17 @@ document.addEventListener('DOMContentLoaded',()=>{
   copy.querySelector('#download-html')?.remove();
   copy.querySelector('#view-calendar')?.remove();
   copy.querySelector('#view-settings')?.remove();
+  const navFix=document.createElement('script');
+  navFix.id='standalone-nav-fix';
+  navFix.textContent=`document.addEventListener('DOMContentLoaded',()=>{
+   const bar=document.querySelector('.toolbar');if(!bar)return;
+   const ids=['home','tasks','add','calendar','settings'];
+   bar.querySelectorAll('a').forEach(a=>{const h=(a.getAttribute('href')||'').toLowerCase();if(h.includes('index.html'))a.dataset.view='home';if(h.includes('calendar'))a.dataset.view='calendar';if(h.includes('settings'))a.dataset.view='settings'});
+   function activate(id){if(!ids.includes(id))id='home';ids.forEach(name=>{const el=document.getElementById('view-'+name);if(el)el.classList.toggle('view-active',name===id)});bar.querySelectorAll('.tool-link').forEach(el=>el.classList.toggle('active',el.dataset.view===id));history.replaceState(null,'','#'+id);if(id==='calendar'){document.getElementById('cal-next')?.click();document.getElementById('cal-prev')?.click()}window.scrollTo({top:0,behavior:'smooth'});}
+   bar.addEventListener('click',e=>{const item=e.target.closest('.tool-link');if(!item)return;const id=item.dataset.view;if(!ids.includes(id))return;e.preventDefault();e.stopImmediatePropagation();activate(id);},true);
+   activate(location.hash.slice(1)||'home');
+  });`;
+  copy.body.appendChild(navFix);
   const content='<!doctype html>\\n'+copy.outerHTML;
   const blob=new Blob([content],{type:'text/html;charset=utf-8'});
   const url=URL.createObjectURL(blob);
