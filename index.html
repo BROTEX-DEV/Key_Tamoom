@@ -4064,4 +4064,52 @@ function poster(ctx,d){
 async function save(btn,index){const status=document.getElementById('myket-status');const old=btn.textContent;btn.disabled=true;btn.textContent='در حال ساخت...';status.textContent='تصویر در حال آماده‌سازی است…';try{await document.fonts.ready;const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext('2d');poster(ctx,items[index]);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG export failed');const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='keytamoom-myket-'+(index+1)+'-1080x1920.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);btn.textContent='ذخیره شد ✓';status.textContent='تصویر '+(index+1)+' با اندازه ۱۰۸۰×۱۹۲۰ ذخیره شد.'}catch(e){btn.textContent='دوباره تلاش کن';status.textContent='ذخیره تصویر انجام نشد؛ مرورگر را به‌روز کن و دوباره امتحان کن.'}setTimeout(()=>{btn.textContent=old;btn.disabled=false},1800)}
 document.querySelectorAll('.myket-save').forEach(btn=>btn.addEventListener('click',()=>save(btn,Number(btn.dataset.poster))));
 })();
+</script>
+<style>
+.app-view{display:none}.app-view.view-active{display:block}
+.extra-panel{max-width:1100px;margin:22px auto;padding:22px;background:#0b1c25;border:1px solid #24404a;border-radius:20px;color:#e8f5f2}
+.extra-panel h2{margin-top:0}.extra-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.extra-panel button,.extra-panel input{font:inherit;border:1px solid #36545b;border-radius:10px;padding:10px;background:#102832;color:inherit}
+.extra-panel button{cursor:pointer}.extra-panel button.primary{background:#1b9b78;border:0}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:16px}
+.cal-cell{min-height:74px;padding:8px;border:1px solid #29444c;border-radius:12px;background:#102832;text-align:right}
+.cal-cell.today{outline:2px solid #39c99b}.cal-cell.selected{background:#174d40}
+.cal-cell small{display:block;color:#9fc5b9;font-size:11px;margin-top:5px}
+.task-line{padding:10px 0;border-bottom:1px solid #29444c}
+@media(max-width:600px){.extra-panel{margin:12px;padding:15px}.cal-cell{min-height:58px;padding:5px;font-size:12px}}
+</style>
+<script>
+(()=>{'use strict';
+const KEY='key-tamoom-v1',fa=n=>new Intl.NumberFormat('fa-IR').format(n),$=id=>document.getElementById(id);
+const read=()=>{try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x:[]}catch{return []}};
+const dateFmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long',day:'numeric'});
+const monthFmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long'});
+const keyDate=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.addEventListener('DOMContentLoaded',()=>{
+ const toolbar=document.querySelector('.toolbar');if(!toolbar)return;
+ const cal=document.createElement('section');cal.id='view-calendar';cal.className='app-view extra-panel';
+ cal.innerHTML='<div class="cal-head"><button id="cal-prev">ماه قبل</button><h2 id="cal-title">تقویم</h2><button id="cal-next">ماه بعد</button></div><div class="cal-grid" id="cal-grid"></div><h3 id="cal-picked-title">کارهای روز انتخاب‌شده</h3><div id="cal-day-list"></div>';
+ const settings=document.createElement('section');settings.id='view-settings';settings.className='app-view extra-panel';
+ settings.innerHTML='<h2>تنظیمات</h2><p>پشتیبان‌گیری و مدیریت اطلاعات کارها</p><div class="extra-actions"><button class="primary" id="backup">دریافت نسخه پشتیبان</button><button id="restore">بازیابی نسخه پشتیبان</button><input id="restore-file" type="file" accept="application/json" hidden></div><div class="extra-actions"><button id="clear-tasks">حذف همه کارها</button></div><p id="settings-status" aria-live="polite"></p>';
+ document.body.append(cal,settings);
+ const links=[...toolbar.querySelectorAll('a')];
+ links.forEach(a=>{const h=(a.getAttribute('href')||'').toLowerCase();if(h.includes('calendar')){a.dataset.view='calendar';a.removeAttribute('href')}if(h.includes('settings')){a.dataset.view='settings';a.removeAttribute('href')}});
+ const views=['home','tasks','add','calendar','settings'];
+ function show(id){views.forEach(v=>{const el=$('view-'+v);if(el)el.classList.toggle('view-active',v===id)});toolbar.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));history.replaceState(null,'','#'+id);if(id==='calendar')renderCalendar();window.scrollTo({top:0,behavior:'smooth'})}
+ toolbar.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();show(b.dataset.view)}));
+ const now=new Date();let cursor=new Date(now.getFullYear(),now.getMonth(),1),picked=keyDate(now);
+ const weekdays=['ش','ی','د','س','چ','پ','ج'];
+ function dayTasks(k){return read().filter(t=>t.due===k)}
+ function renderDay(){const items=dayTasks(picked);$('cal-picked-title').textContent='کارهای '+dateFmt.format(new Date(picked+'T12:00:00'));$('cal-day-list').innerHTML=items.length?items.map(t=>'<div class="task-line">'+safe(t.title)+' <small>('+safe(t.status||'ثبت‌شده')+')</small></div>').join(''):'<p>برای این روز کاری ثبت نشده است.</p>'}
+ function renderCalendar(){const y=cursor.getFullYear(),m=cursor.getMonth(),first=new Date(y,m,1),last=new Date(y,m+1,0),offset=(first.getDay()+1)%7,grid=$('cal-grid');$('cal-title').textContent=monthFmt.format(first);grid.innerHTML=weekdays.map(x=>'<div class="cal-cell"><b>'+x+'</b></div>').join('');for(let i=0;i<offset;i++)grid.insertAdjacentHTML('beforeend','<div></div>');for(let d=1;d<=last.getDate();d++){const dt=new Date(y,m,d),k=keyDate(dt),n=dayTasks(k).length;grid.insertAdjacentHTML('beforeend','<button class="cal-cell '+(k===keyDate(now)?'today ':'')+(k===picked?'selected':'')+'" data-date="'+k+'">'+fa(d)+(n?'<small>'+fa(n)+' کار</small>':'')+'</button>')}grid.querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{picked=b.dataset.date;renderCalendar()}));renderDay()}
+ $('cal-prev').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);renderCalendar()};$('cal-next').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);renderCalendar()};
+ $('backup').onclick=()=>{const blob=new Blob([JSON.stringify({app:'KeyTamoom',version:1,tasks:read()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='key-tamoom-backup.json';a.click();URL.revokeObjectURL(url);$('settings-status').textContent='نسخه پشتیبان آماده شد.'};
+ $('restore').onclick=()=>$('restore-file').click();
+ $('restore-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text()),items=Array.isArray(data)?data:data.tasks;if(!Array.isArray(items)||!items.every(t=>t&&typeof t.id==='string'&&typeof t.title==='string'))throw Error();localStorage.setItem(KEY,JSON.stringify(items));$('settings-status').textContent='بازیابی انجام شد؛ صفحه را تازه‌سازی کن.'}catch{$('settings-status').textContent='فایل پشتیبان معتبر نیست.'}e.target.value=''};
+ $('clear-tasks').onclick=()=>{if(confirm('همه کارها برای همیشه از این مرورگر حذف شوند؟')){localStorage.setItem(KEY,'[]');$('settings-status').textContent='همه کارها حذف شدند.'}};
+ const initial=location.hash.slice(1);if(['calendar','settings'].includes(initial))show(initial);else if(initial==='tasks'||initial==='add')show(initial);
+});
+})();
 </script></body></html>
